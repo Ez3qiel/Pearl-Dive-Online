@@ -1,0 +1,231 @@
+{
+  "rules": {
+    "pearlDive": {
+      "v1": {
+        "rooms": {
+          "$room": {
+            ".read": "auth != null && $room.matches(/^[A-Z0-9_-]{2,16}$/)",
+            "$entry": {
+              ".write": "auth != null && $room.matches(/^[A-Z0-9_-]{2,16}$/) && $entry.beginsWith(auth.uid + '_') && $entry.length <= 160 && (!data.exists() || data.child('uid').val() === auth.uid) && (!newData.exists() || newData.child('uid').val() === auth.uid)",
+              ".validate": "newData.hasChildren(['uid', 'name', 'role', 'lv', 'dir', 'x', 'y', 'zone', 'look', 'hit', 'signal', 'tag', 'color', 'club', 'ts']) && ((newData.child('club').val() === '' && newData.child('tag').val() === '') || (newData.child('club').val().matches(/^[A-Z0-9]{10}$/) && root.child('pearlDive/v1/guilds').child(newData.child('club').val()).child('tag').val() === newData.child('tag').val() && root.child('pearlDive/v1/guilds').child(newData.child('club').val()).child('color').val() === newData.child('color').val() && root.child('pearlDive/v1/guilds').child(newData.child('club').val()).child('name').val() === newData.child('guildName').val() && (root.child('pearlDive/v1/guilds').child(newData.child('club').val()).child('owner').val() === auth.uid || root.child('pearlDive/v1/rosters').child(newData.child('club').val()).child(auth.uid).child('status').val() === 'approved')))",
+              "uid": {
+                ".validate": "newData.val() === auth.uid"
+              },
+              "name": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24"
+              },
+              "role": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4 && newData.val() % 1 === 0"
+              },
+              "lv": {
+                ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 9007199254740991 && newData.val() % 1 === 0"
+              },
+              "dir": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3 && newData.val() % 1 === 0"
+              },
+              "x": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 959 && newData.val() % 1 === 0"
+              },
+              "y": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 347 && newData.val() % 1 === 0"
+              },
+              "zone": {
+                ".validate": "newData.isString() && newData.val().matches(/^(dawn|world|realm_[0-2]|coop_[A-Z0-9]{10}|house_[0-9]{1,3}_[0-9]{1,3})$/)"
+              },
+              "look": {
+                ".validate": "newData.isString() && newData.val().matches(/^(---|[0-9a-k][0-4][0-8]|l5[0-8]){3}$/)"
+              },
+              "hit": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1 && newData.val() % 1 === 0"
+              },
+              "signal": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5 && newData.val() % 1 === 0"
+              },
+              "tag": {
+                ".validate": "newData.isString() && newData.val().matches(/^([A-Z0-9]{2,5})?$/)"
+              },
+              "color": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4 && newData.val() % 1 === 0"
+              },
+              "club": {
+                ".validate": "newData.isString() && newData.val().matches(/^([A-Z0-9]{10})?$/)"
+              },
+              "ts": {
+                ".validate": "newData.isNumber() && newData.val() <= now + 1000 && newData.val() >= now - 30000"
+              },
+              "$other": {
+                ".validate": false
+              },
+              "guildName": {
+                ".validate": "newData.isString() && newData.val().length <= 24"
+              },
+              "cast": {
+                ".validate": "newData.isString() && newData.val().matches(/^[0-9]{13}:[0-9]{1,3}:[0-9]{1,3}:[0-9]{1,3}:[0-9]{1,3}$/) && newData.parent().child('look').val().matches(/^(l5[0-8]){3}$/)"
+              }
+            }
+          }
+        },
+        "guilds": {
+          "$code": {
+            ".read": "auth != null && $code.matches(/^[A-Z0-9]{10}$/)",
+            ".write": "auth != null && $code.matches(/^[A-Z0-9]{10}$/) && ((!data.exists() && newData.child('owner').val() === auth.uid) || (data.child('owner').val() === auth.uid && ((!newData.exists() && !root.child('pearlDive/v1/rosters').child($code).exists()) || (newData.exists() && root.child('pearlDive/v1/rosters').child($code).child(newData.child('owner').val()).child('status').val() === 'approved' && newData.child('name').val() === data.child('name').val() && newData.child('tag').val() === data.child('tag').val() && newData.child('color').val() === data.child('color').val()))))",
+            ".validate": "newData.hasChildren(['name', 'tag', 'color', 'owner'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 24"
+            },
+            "tag": {
+              ".validate": "newData.isString() && newData.val().matches(/^[A-Z0-9]{2,5}$/)"
+            },
+            "color": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4 && newData.val() % 1 === 0"
+            },
+            "owner": {
+              ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,128}$/)"
+            },
+            "$other": {
+              ".validate": false
+            },
+            "leader": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24"
+            }
+          }
+        },
+        "chats": {
+          "$room": {
+            ".read": "auth != null && $room.matches(/^[A-Z0-9_-]{2,16}$/)",
+            "$entry": {
+              ".write": "auth != null && $room.matches(/^[A-Z0-9_-]{2,16}$/) && $entry.beginsWith(auth.uid + '_') && $entry.length <= 160 && (!data.exists() || data.child('uid').val() === auth.uid) && (!newData.exists() || newData.child('uid').val() === auth.uid)",
+              ".validate": "newData.hasChildren(['uid', 'at', 'name', 'body', 'id'])",
+              "uid": {
+                ".validate": "newData.val() === auth.uid"
+              },
+              "at": {
+                ".validate": "newData.isNumber() && newData.val() <= now + 1000 && newData.val() >= now - 30000"
+              },
+              "name": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24"
+              },
+              "body": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 120"
+              },
+              "id": {
+                ".validate": "newData.isString() && newData.val().matches(/^[A-Z0-9]{10}$/)"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "squads": {
+          "$room": {
+            "$code": {
+              ".read": "auth != null && $room.matches(/^[A-Z0-9_-]{2,16}$/) && $code.matches(/^[A-Z0-9]{10}$/)",
+              ".write": "auth != null && $room.matches(/^[A-Z0-9_-]{2,16}$/) && $code.matches(/^[A-Z0-9]{10}$/) && (!data.exists() || data.child('owner').val() === auth.uid) && (!newData.exists() || newData.child('owner').val() === auth.uid)",
+              ".validate": "newData.hasChildren(['owner', 'body'])",
+              "owner": {
+                ".validate": "newData.val() === auth.uid"
+              },
+              "body": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 30000"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "inputs": {
+          "$room": {
+            "$code": {
+              ".read": "auth != null && $room.matches(/^[A-Z0-9_-]{2,16}$/) && $code.matches(/^[A-Z0-9]{10}$/) && root.child('pearlDive/v1/squads').child($room).child($code).child('owner').val() === auth.uid",
+              "$entry": {
+                ".write": "auth != null && $room.matches(/^[A-Z0-9_-]{2,16}$/) && $code.matches(/^[A-Z0-9]{10}$/) && $entry.beginsWith(auth.uid + '_') && $entry.length <= 160 && (!data.exists() || data.child('uid').val() === auth.uid) && (!newData.exists() || newData.child('uid').val() === auth.uid) && (!newData.exists() || root.child('pearlDive/v1/squads').child($room).child($code).exists())",
+                ".validate": "newData.hasChildren(['uid', 'body'])",
+                "uid": {
+                  ".validate": "newData.val() === auth.uid"
+                },
+                "body": {
+                  ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 8192"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            }
+          }
+        },
+        "rosters": {
+          "$code": {
+            ".read": "auth != null && $code.matches(/^[A-Z0-9]{10}$/) && (root.child('pearlDive/v1/guilds').child($code).child('owner').val() === auth.uid || data.child(auth.uid).child('status').val() === 'approved')",
+            "$uid": {
+              ".read": "auth != null && $code.matches(/^[A-Z0-9]{10}$/) && auth.uid === $uid",
+              ".write": "auth != null && $code.matches(/^[A-Z0-9]{10}$/) && ((!newData.exists() && ($uid === auth.uid || (root.child('pearlDive/v1/guilds').child($code).child('owner').val() === auth.uid && data.child('status').val() === 'pending'))) || ($uid === auth.uid && !data.exists() && root.child('pearlDive/v1/guilds').child($code).child('owner').exists() && root.child('pearlDive/v1/guilds').child($code).child('owner').val() !== auth.uid && newData.child('status').val() === 'pending' && newData.child('at').val() >= now - 30000 && newData.child('at').val() <= now + 1000) || (root.child('pearlDive/v1/guilds').child($code).child('owner').val() === auth.uid && data.child('status').val() === 'pending' && newData.child('status').val() === 'approved' && newData.child('at').val() === data.child('at').val() && newData.child('lv').val() === data.child('lv').val() && newData.child('role').val() === data.child('role').val() && newData.child('name').val() === data.child('name').val()))",
+              ".validate": "newData.hasChildren(['status', 'name', 'lv', 'role', 'at'])",
+              "status": {
+                ".validate": "newData.val() === 'pending' || newData.val() === 'approved'"
+              },
+              "name": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24"
+              },
+              "lv": {
+                ".validate": "newData.isNumber() && newData.val() >= 20 && newData.val() <= 9007199254740991 && newData.val() % 1 === 0"
+              },
+              "role": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4 && newData.val() % 1 === 0"
+              },
+              "at": {
+                ".validate": "newData.isNumber()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "friends": {
+          "$owner": {
+            ".read": "auth != null && $owner === auth.uid",
+            "$peer": {
+              ".write": "auth != null && $owner !== $peer && ($owner === auth.uid || $peer === auth.uid) && $owner.matches(/^[A-Za-z0-9_-]{4,128}$/) && $peer.matches(/^[A-Za-z0-9_-]{4,128}$/) && (!newData.exists() || (!data.exists() && newData.child('at').val() === now && ((newData.child('state').val() === 'in' && auth.uid === $peer) || (newData.child('state').val() === 'out' && auth.uid === $owner))) || (newData.child('state').val() === 'friend' && newData.child('name').val() === data.child('name').val() && newData.child('at').val() === data.child('at').val() && ((data.child('state').val() === 'in' && root.child('pearlDive/v1/friends').child($peer).child($owner).child('state').val() === 'out' && auth.uid === $owner) || (data.child('state').val() === 'out' && root.child('pearlDive/v1/friends').child($peer).child($owner).child('state').val() === 'in' && auth.uid === $peer))))",
+              ".validate": "newData.hasChildren(['name','state','at'])",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24"
+              },
+              "state": {
+                ".validate": "newData.isString() && newData.val().matches(/^(in|out|friend)$/)"
+              },
+              "at": {
+                ".validate": "newData.isNumber()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "invites": {
+          "$owner": {
+            ".read": "auth != null && $owner === auth.uid",
+            "$peer": {
+              ".write": "auth != null && $owner !== $peer && ($owner === auth.uid || $peer === auth.uid) && $owner.matches(/^[A-Za-z0-9_-]{4,128}$/) && $peer.matches(/^[A-Za-z0-9_-]{4,128}$/) && (!newData.exists() || (auth.uid === $peer && root.child('pearlDive/v1/friends').child($peer).child($owner).child('state').val() === 'friend' && root.child('pearlDive/v1/friends').child($owner).child($peer).child('state').val() === 'friend' && root.child('pearlDive/v1/squads').child(newData.child('room').val()).child(newData.child('code').val()).child('owner').val() === auth.uid))",
+              ".validate": "newData.hasChildren(['room','code','at'])",
+              "room": {
+                ".validate": "newData.isString() && newData.val().matches(/^[A-Z0-9_-]{2,16}$/)"
+              },
+              "code": {
+                ".validate": "newData.isString() && newData.val().matches(/^[A-Z0-9]{10}$/)"
+              },
+              "at": {
+                ".validate": "newData.isNumber() && newData.val() === now"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,537 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Pearl Dive · Guia de publicação</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#124958,transparent 620px),#081720;color:#f2e2c3;font:16px/1.65 "Segoe UI",sans-serif}
+main{max-width:900px;padding:clamp(16px,4vw,45px);margin:auto}header{text-align:center;border-block:1px solid #af8546;padding:16px 0;color:#ffd585;letter-spacing:3px;text-transform:uppercase;font-weight:bold;font-size:13px}
+h1,h2{font-family:Georgia,serif;line-height:1.22;color:#ffe6aa}h1{font-size:clamp(30px,6vw,48px);margin:24px 0 15px}h2{font-size:26px;margin:0 0 18px}
+section,aside{background:linear-gradient(120deg,#133445,#102632);border:1px solid #9e7945;box-shadow:inset 0 0 0 3px #101b23,inset 0 0 0 4px #b88a493b,0 6px 28px #0002;padding:clamp(16px,3vw,28px);margin-block:24px}
+section>p:last-child,section>ol:last-child,section>ul:last-child{margin-bottom:0}
+a{color:#8feae1;text-decoration-thickness:1px;text-underline-offset:3px}a:hover{color:white}strong{color:#fff1c7}
+p,li{overflow-wrap:anywhere}ol,ul{padding-left:1.45em}li{padding-left:5px;margin:.65em 0}li::marker{color:#f6c578;font-weight:bold}
+code{font-size:.9em;color:#ffe09c;background:#08161e;padding:2px 5px;border-radius:3px}
+nav{display:flex;gap:10px;flex-wrap:wrap}nav a,button{border:1px solid #c69c5b;background:#15202a;color:#f7dfb0;padding:9px 13px;font-weight:600;font-size:14px;text-decoration:none;cursor:pointer}
+nav a:first-child,button{background:linear-gradient(#ffe5a4,#d99b49);color:#25150d}
+aside{background:#0b1e2a;margin-bottom:0}aside>p{margin-top:0}summary{font-weight:bold;padding:9px 0;cursor:pointer}details{border-top:1px solid #456172}
+textarea{width:100%;min-height:120px;resize:vertical;background:#05131b;color:#c7efeb;border:1px solid #58847e;font:13px/1.4 Consolas,monospace;display:block;padding:8px;margin:6px 0 12px}
+button{margin-bottom:10px}button:hover,nav a:hover{filter:brightness(1.16)}
+@media print{body,section,aside{background:white;color:#161616;box-shadow:none}h1,h2,strong,code,header,a{color:#182c3a;background:white}nav,button,details{display:none}li{break-inside:avoid}h2{break-after:avoid}}
+</style></head><body><main><header>✦　Pearl Dive　·　Guia do professor　✦</header><h1>Pearl Dive online com a turma</h1>
+<p><strong>Versão das dimensões em grupo</strong> · Este pacote inclui Minha jornada, amizades, convites, enigmas cooperativos e divisão de XP, itens e ecos. O GitHub Pages serve o jogo. O Firebase fornece a presença, o chat e a troca dos dados do grupo.</p>
+<p><strong>Para quem já publicou o jogo</strong> · Guarde a partida, publique as regras atualizadas, substitua o arquivo do jogo e faça o teste em duas sessões. O jogo já aponta para o projeto <code>github-games-7c5b6</code>. Não é necessário criar um segundo projeto para esta atualização.</p>
+<p><a href="https://vibe-coding-course.github.io/Pearl-Dive-Game/">Endereço previsto para a turma</a> · <a href="https://github.com/Vibe-Coding-Course/Pearl-Dive-Game">Repositório</a> · <a href="Guia.html">Guia do jogador</a></p><nav><a href="#parte0">Arquivos</a><a href="#parte1">Projeto</a><a href="#parte2">Regras</a><a href="#parte3">GitHub</a><a href="#parte4">Amigos</a><a href="#parte5">Dimensões</a><a href="#parte6">Soluções</a><a href="#parte7">Para a turma</a></nav><section id="parte0"><h2>1. Proteger a partida e separar os arquivos</h2><ol><li>Antes de atualizar, abra o jogo no endereço e navegador em que costuma jogar. Saia de expedições em andamento e abra <strong>⚙ → Baixar partida completa</strong>. Guarde o JSON fora do repositório.</li><li>Use <a href="index.html">index.html</a> da pasta <strong>Pearl-Dive-Online</strong>. Gráficos, som e código estão incluídos. A versão ocupa cerca de 23,9 MiB. O limite por arquivo no envio pelo navegador é 25 MiB. <a href="https://docs.github.com/pt/repositories/working-with-files/managing-files/adding-a-file-to-a-repository">Limites de envio do GitHub</a></li><li><a href="Guia.html">Guia.html</a> é opcional para os alunos. <a href="firebase.rules.json">firebase.rules.json</a> é a configuração para o console do Firebase. Colocar o JSON no GitHub por si só não altera o banco.</li><li>A campanha fica no navegador. Para migrar para outro endereço ou dispositivo, abra <strong>⚙ → Abrir arquivo de mapa ou partida</strong> e selecione a cópia salva. As amizades ficam associadas à identidade anônima do Firebase. Importar o personagem não transfere essa identidade.</li></ol></section>
+<section id="parte1"><h2>2. Conferir o projeto e o login</h2><ol><li>Entre no <a href="https://console.firebase.google.com/project/github-games-7c5b6/overview">projeto Firebase do jogo</a> com a conta administradora. Abra <a href="https://console.firebase.google.com/project/github-games-7c5b6/authentication/providers">Authentication → Sign-in method</a>, habilite <strong>Anônimo</strong> e salve. <a href="https://firebase.google.com/docs/auth/web/anonymous-auth?hl=pt-br">Autenticação anônima na Web</a></li><li>Abra <a href="https://console.firebase.google.com/project/github-games-7c5b6/database">Realtime Database</a>. Selecione a instância <code>github-games-7c5b6-default-rtdb</code> em <code>asia-southeast1</code>. Confira a URL do banco no console. O jogo usa o Realtime Database. <a href="https://firebase.google.com/docs/database/web/start?hl=pt-br">Configuração do banco para a Web</a></li><li>Se quiser usar <strong>outro projeto</strong>, registre um app Web nele, crie o Realtime Database no modo bloqueado e habilite o login anônimo. Copie o objeto de configuração Web, inclusive <code>databaseURL</code>, para <code>const config</code> em <code>Nacar-Livre/encontro.js</code>. Na pasta que contém <code>Nacar-Livre</code>, execute <code>node Nacar-Livre/publicar.cjs</code> para gerar novamente o HTML. Não use chaves privadas de contas de serviço no jogo. <a href="https://firebase.google.com/docs/web/setup?hl=pt-br">Registrar um app Web</a></li></ol></section>
+<section id="parte2"><h2>3. Publicar as regras das amizades e do jogo</h2><ol><li>Em <strong>Realtime Database → Regras</strong>, salve uma cópia das regras atuais. Verifique se outros jogos usam o mesmo banco. Uma permissão ampla de leitura ou escrita na raiz também vale para os caminhos abaixo dela. Preserve as restrições da raiz. <a href="https://firebase.google.com/docs/database/security/core-syntax?hl=pt-br">Como as regras se aplicam</a></li><li><strong>Banco compartilhado com outros jogos</strong> · Abra <a href="firebase.rules.json">firebase.rules.json</a>. Dentro do objeto <code>rules</code> do console, inclua ou atualize somente a propriedade <code>pearlDive</code>. Preserve as propriedades irmãs, inclusive as do Guess the World. Compare eventuais regras personalizadas de Pearl Dive antes de trocar o bloco. Não duplique <code>rules</code> ou <code>pearlDive</code>. Use vírgula entre propriedades.</li><li><strong>Banco vazio dedicado ao Pearl Dive</strong> · Neste caso, use o conteúdo completo de <a href="firebase.rules.json">firebase.rules.json</a>. Se já usa as regras da última versão Dark sem personalizações, também pode adicionar apenas os dois novos caminhos <code>friends</code> e <code>invites</code> dentro de <code>rules → pearlDive → v1</code>.</li><li>Confira os oito caminhos de <code>pearlDive/v1</code> — <code>rooms</code>, <code>chats</code>, <code>squads</code>, <code>inputs</code>, <code>guilds</code>, <code>rosters</code>, <code>friends</code> e <code>invites</code>. Em <code>rooms → $room → $entry</code>, mantenha as validações de <code>cast</code>, <code>zone</code> e <code>look</code>. Elas permitem compartilhar poderes Dark e aparecer na área correta.</li><li>Use o <strong>Rules Playground</strong> para testar leituras. Sem autenticação, a sala <code>/pearlDive/v1/rooms/TURMA01</code> deve negar acesso. Simule o UID <code>testeAna</code> autenticado. A leitura de <code>/pearlDive/v1/friends/testeAna</code> deve ser permitida e a de <code>/pearlDive/v1/friends/testeLeo</code> deve ser negada. Se houver acesso indevido, verifique as permissões herdadas antes de publicar. <a href="https://firebase.google.com/docs/database/security/get-started?hl=pt-br">Testar regras no Firebase</a></li><li>Clique em <strong>Publicar</strong>. Abra novamente a aba para confirmar os caminhos. Um ajuste nas regras não exige apagar os dados do banco.</li></ol><aside><p>Escolha o trecho adequado ao seu banco. Cada botão copia uma versão diferente.</p><details><summary>Somente os dois caminhos novos em v1</summary><textarea readonly spellcheck="false" aria-label="Somente os dois caminhos novos em v1">"friends": {
+    "$owner": {
+      ".read": "auth != null &amp;&amp; $owner === auth.uid",
+      "$peer": {
+        ".write": "auth != null &amp;&amp; $owner !== $peer &amp;&amp; ($owner === auth.uid || $peer === auth.uid) &amp;&amp; $owner.matches(/^[A-Za-z0-9_-]{4,128}$/) &amp;&amp; $peer.matches(/^[A-Za-z0-9_-]{4,128}$/) &amp;&amp; (!newData.exists() || (!data.exists() &amp;&amp; newData.child('at').val() === now &amp;&amp; ((newData.child('state').val() === 'in' &amp;&amp; auth.uid === $peer) || (newData.child('state').val() === 'out' &amp;&amp; auth.uid === $owner))) || (newData.child('state').val() === 'friend' &amp;&amp; newData.child('name').val() === data.child('name').val() &amp;&amp; newData.child('at').val() === data.child('at').val() &amp;&amp; ((data.child('state').val() === 'in' &amp;&amp; root.child('pearlDive/v1/friends').child($peer).child($owner).child('state').val() === 'out' &amp;&amp; auth.uid === $owner) || (data.child('state').val() === 'out' &amp;&amp; root.child('pearlDive/v1/friends').child($peer).child($owner).child('state').val() === 'in' &amp;&amp; auth.uid === $peer))))",
+        ".validate": "newData.hasChildren(['name','state','at'])",
+        "name": {
+          ".validate": "newData.isString() &amp;&amp; newData.val().length &gt; 0 &amp;&amp; newData.val().length &lt;= 24"
+        },
+        "state": {
+          ".validate": "newData.isString() &amp;&amp; newData.val().matches(/^(in|out|friend)$/)"
+        },
+        "at": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  },
+  "invites": {
+    "$owner": {
+      ".read": "auth != null &amp;&amp; $owner === auth.uid",
+      "$peer": {
+        ".write": "auth != null &amp;&amp; $owner !== $peer &amp;&amp; ($owner === auth.uid || $peer === auth.uid) &amp;&amp; $owner.matches(/^[A-Za-z0-9_-]{4,128}$/) &amp;&amp; $peer.matches(/^[A-Za-z0-9_-]{4,128}$/) &amp;&amp; (!newData.exists() || (auth.uid === $peer &amp;&amp; root.child('pearlDive/v1/friends').child($peer).child($owner).child('state').val() === 'friend' &amp;&amp; root.child('pearlDive/v1/friends').child($owner).child($peer).child('state').val() === 'friend' &amp;&amp; root.child('pearlDive/v1/squads').child(newData.child('room').val()).child(newData.child('code').val()).child('owner').val() === auth.uid))",
+        ".validate": "newData.hasChildren(['room','code','at'])",
+        "room": {
+          ".validate": "newData.isString() &amp;&amp; newData.val().matches(/^[A-Z0-9_-]{2,16}$/)"
+        },
+        "code": {
+          ".validate": "newData.isString() &amp;&amp; newData.val().matches(/^[A-Z0-9]{10}$/)"
+        },
+        "at": {
+          ".validate": "newData.isNumber() &amp;&amp; newData.val() === now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }</textarea><button type="button">Copiar trecho</button></details><details><summary>Propriedade pearlDive para um banco compartilhado</summary><textarea readonly spellcheck="false" aria-label="Propriedade pearlDive para um banco compartilhado">"pearlDive": {
+    "v1": {
+      "rooms": {
+        "$room": {
+          ".read": "auth != null &amp;&amp; $room.matches(/^[A-Z0-9_-]{2,16}$/)",
+          "$entry": {
+            ".write": "auth != null &amp;&amp; $room.matches(/^[A-Z0-9_-]{2,16}$/) &amp;&amp; $entry.beginsWith(auth.uid + '_') &amp;&amp; $entry.length &lt;= 160 &amp;&amp; (!data.exists() || data.child('uid').val() === auth.uid) &amp;&amp; (!newData.exists() || newData.child('uid').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['uid', 'name', 'role', 'lv', 'dir', 'x', 'y', 'zone', 'look', 'hit', 'signal', 'tag', 'color', 'club', 'ts']) &amp;&amp; ((newData.child('club').val() === '' &amp;&amp; newData.child('tag').val() === '') || (newData.child('club').val().matches(/^[A-Z0-9]{10}$/) &amp;&amp; root.child('pearlDive/v1/guilds').child(newData.child('club').val()).child('tag').val() === newData.child('tag').val() &amp;&amp; root.child('pearlDive/v1/guilds').child(newData.child('club').val()).child('color').val() === newData.child('color').val() &amp;&amp; root.child('pearlDive/v1/guilds').child(newData.child('club').val()).child('name').val() === newData.child('guildName').val() &amp;&amp; (root.child('pearlDive/v1/guilds').child(newData.child('club').val()).child('owner').val() === auth.uid || root.child('pearlDive/v1/rosters').child(newData.child('club').val()).child(auth.uid).child('status').val() === 'approved')))",
+            "uid": {
+              ".validate": "newData.val() === auth.uid"
+            },
+            "name": {
+              ".validate": "newData.isString() &amp;&amp; newData.val().length &gt;= 1 &amp;&amp; newData.val().length &lt;= 24"
+            },
+            "role": {
+              ".validate": "newData.isNumber() &amp;&amp; newData.val() &gt;= 0 &amp;&amp; newData.val() &lt;= 4 &amp;&amp; newData.val() % 1 === 0"
+            },
+            "lv": {
+              ".validate": "newData.isNumber() &amp;&amp; newData.val() &gt;= 1 &amp;&amp; newData.val() &lt;= 9007199254740991 &amp;&amp; newData.val() % 1 === 0"
+            },
+            "dir": {
+              ".validate": "newData.isNumber() &amp;&amp; newData.val() &gt;= 0 &amp;&amp; newData.val() &lt;= 3 &amp;&amp; newData.val() % 1 === 0"
+            },
+            "x": {
+              ".validate": "newData.isNumber() &amp;&amp; newData.val() &gt;= 0 &amp;&amp; newData.val() &lt;= 959 &amp;&amp; newData.val() % 1 === 0"
+            },
+            "y": {
+              ".validate": "newData.isNumber() &amp;&amp; newData.val() &gt;= 0 &amp;&amp; newData.val() &lt;= 347 &amp;&amp; newData.val() % 1 === 0"
+            },
+            "zone": {
+              ".validate": "newData.isString() &amp;&amp; newData.val().matches(/^(dawn|world|realm_[0-2]|coop_[A-Z0-9]{10}|house_[0-9]{1,3}_[0-9]{1,3})$/)"
+            },
+            "look": {
+              ".validate": "newData.isString() &amp;&amp; newData.val().matches(/^(---|[0-9a-k][0-4][0-8]|l5[0-8]){3}$/)"
+            },
+            "hit": {
+              ".validate": "newData.isNumber() &amp;&amp; newData.val() &gt;= 0 &amp;&amp; newData.val() &lt;= 1 &amp;&amp; newData.val() % 1 === 0"
+            },
+            "signal": {
+              ".validate": "newData.isNumber() &amp;&amp; newData.val() &gt;= 0 &amp;&amp; newData.val() &lt;= 5 &amp;&amp; newData.val() % 1 === 0"
+            },
+            "tag": {
+              ".validate": "newData.isString() &amp;&amp; newData.val().matches(/^([A-Z0-9]{2,5})?$/)"
+            },
+            "color": {
+              ".validate": "newData.isNumber() &amp;&amp; newData.val() &gt;= 0 &amp;&amp; newData.val() &lt;= 4 &amp;&amp; newData.val() % 1 === 0"
+            },
+            "club": {
+              ".validate": "newData.isString() &amp;&amp; newData.val().matches(/^([A-Z0-9]{10})?$/)"
+            },
+            "ts": {
+              ".validate": "newData.isNumber() &amp;&amp; newData.val() &lt;= now + 1000 &amp;&amp; newData.val() &gt;= now - 30000"
+            },
+            "$other": {
+              ".validate": false
+            },
+            "guildName": {
+              ".validate": "newData.isString() &amp;&amp; newData.val().length &lt;= 24"
+            },
+            "cast": {
+              ".validate": "newData.isString() &amp;&amp; newData.val().matches(/^[0-9]{13}:[0-9]{1,3}:[0-9]{1,3}:[0-9]{1,3}:[0-9]{1,3}$/) &amp;&amp; newData.parent().child('look').val().matches(/^(l5[0-8]){3}$/)"
+            }
+          }
+        }
+      },
+      "guilds": {
+        "$code": {
+          ".read": "auth != null &amp;&amp; $code.matches(/^[A-Z0-9]{10}$/)",
+          ".write": "auth != null &amp;&amp; $code.matches(/^[A-Z0-9]{10}$/) &amp;&amp; ((!data.exists() &amp;&amp; newData.child('owner').val() === auth.uid) || (data.child('owner').val() === auth.uid &amp;&amp; ((!newData.exists() &amp;&amp; !root.child('pearlDive/v1/rosters').child($code).exists()) || (newData.exists() &amp;&amp; root.child('pearlDive/v1/rosters').child($code).child(newData.child('owner').val()).child('status').val() === 'approved' &amp;&amp; newData.child('name').val() === data.child('name').val() &amp;&amp; newData.child('tag').val() === data.child('tag').val() &amp;&amp; newData.child('color').val() === data.child('color').val()))))",
+          ".validate": "newData.hasChildren(['name', 'tag', 'color', 'owner'])",
+          "name": {
+            ".validate": "newData.isString() &amp;&amp; newData.val().length &gt;= 3 &amp;&amp; newData.val().length &lt;= 24"
+          },
+          "tag": {
+            ".validate": "newData.isString() &amp;&amp; newData.val().matches(/^[A-Z0-9]{2,5}$/)"
+          },
+          "color": {
+            ".validate": "newData.isNumber() &amp;&amp; newData.val() &gt;= 0 &amp;&amp; newData.val() &lt;= 4 &amp;&amp; newData.val() % 1 === 0"
+          },
+          "owner": {
+            ".validate": "newData.isString() &amp;&amp; newData.val().matches(/^[A-Za-z0-9_-]{1,128}$/)"
+          },
+          "$other": {
+            ".validate": false
+          },
+          "leader": {
+            ".validate": "newData.isString() &amp;&amp; newData.val().length &gt;= 1 &amp;&amp; newData.val().length &lt;= 24"
+          }
+        }
+      },
+      "chats": {
+        "$room": {
+          ".read": "auth != null &amp;&amp; $room.matches(/^[A-Z0-9_-]{2,16}$/)",
+          "$entry": {
+            ".write": "auth != null &amp;&amp; $room.matches(/^[A-Z0-9_-]{2,16}$/) &amp;&amp; $entry.beginsWith(auth.uid + '_') &amp;&amp; $entry.length &lt;= 160 &amp;&amp; (!data.exists() || data.child('uid').val() === auth.uid) &amp;&amp; (!newData.exists() || newData.child('uid').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['uid', 'at', 'name', 'body', 'id'])",
+            "uid": {
+              ".validate": "newData.val() === auth.uid"
+            },
+            "at": {
+              ".validate": "newData.isNumber() &amp;&amp; newData.val() &lt;= now + 1000 &amp;&amp; newData.val() &gt;= now - 30000"
+            },
+            "name": {
+              ".validate": "newData.isString() &amp;&amp; newData.val().length &gt;= 1 &amp;&amp; newData.val().length &lt;= 24"
+            },
+            "body": {
+              ".validate": "newData.isString() &amp;&amp; newData.val().length &gt; 0 &amp;&amp; newData.val().length &lt;= 120"
+            },
+            "id": {
+              ".validate": "newData.isString() &amp;&amp; newData.val().matches(/^[A-Z0-9]{10}$/)"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "squads": {
+        "$room": {
+          "$code": {
+            ".read": "auth != null &amp;&amp; $room.matches(/^[A-Z0-9_-]{2,16}$/) &amp;&amp; $code.matches(/^[A-Z0-9]{10}$/)",
+            ".write": "auth != null &amp;&amp; $room.matches(/^[A-Z0-9_-]{2,16}$/) &amp;&amp; $code.matches(/^[A-Z0-9]{10}$/) &amp;&amp; (!data.exists() || data.child('owner').val() === auth.uid) &amp;&amp; (!newData.exists() || newData.child('owner').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['owner', 'body'])",
+            "owner": {
+              ".validate": "newData.val() === auth.uid"
+            },
+            "body": {
+              ".validate": "newData.isString() &amp;&amp; newData.val().length &gt; 0 &amp;&amp; newData.val().length &lt;= 30000"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "inputs": {
+        "$room": {
+          "$code": {
+            ".read": "auth != null &amp;&amp; $room.matches(/^[A-Z0-9_-]{2,16}$/) &amp;&amp; $code.matches(/^[A-Z0-9]{10}$/) &amp;&amp; root.child('pearlDive/v1/squads').child($room).child($code).child('owner').val() === auth.uid",
+            "$entry": {
+              ".write": "auth != null &amp;&amp; $room.matches(/^[A-Z0-9_-]{2,16}$/) &amp;&amp; $code.matches(/^[A-Z0-9]{10}$/) &amp;&amp; $entry.beginsWith(auth.uid + '_') &amp;&amp; $entry.length &lt;= 160 &amp;&amp; (!data.exists() || data.child('uid').val() === auth.uid) &amp;&amp; (!newData.exists() || newData.child('uid').val() === auth.uid) &amp;&amp; (!newData.exists() || root.child('pearlDive/v1/squads').child($room).child($code).exists())",
+              ".validate": "newData.hasChildren(['uid', 'body'])",
+              "uid": {
+                ".validate": "newData.val() === auth.uid"
+              },
+              "body": {
+                ".validate": "newData.isString() &amp;&amp; newData.val().length &gt; 0 &amp;&amp; newData.val().length &lt;= 8192"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        }
+      },
+      "rosters": {
+        "$code": {
+          ".read": "auth != null &amp;&amp; $code.matches(/^[A-Z0-9]{10}$/) &amp;&amp; (root.child('pearlDive/v1/guilds').child($code).child('owner').val() === auth.uid || data.child(auth.uid).child('status').val() === 'approved')",
+          "$uid": {
+            ".read": "auth != null &amp;&amp; $code.matches(/^[A-Z0-9]{10}$/) &amp;&amp; auth.uid === $uid",
+            ".write": "auth != null &amp;&amp; $code.matches(/^[A-Z0-9]{10}$/) &amp;&amp; ((!newData.exists() &amp;&amp; ($uid === auth.uid || (root.child('pearlDive/v1/guilds').child($code).child('owner').val() === auth.uid &amp;&amp; data.child('status').val() === 'pending'))) || ($uid === auth.uid &amp;&amp; !data.exists() &amp;&amp; root.child('pearlDive/v1/guilds').child($code).child('owner').exists() &amp;&amp; root.child('pearlDive/v1/guilds').child($code).child('owner').val() !== auth.uid &amp;&amp; newData.child('status').val() === 'pending' &amp;&amp; newData.child('at').val() &gt;= now - 30000 &amp;&amp; newData.child('at').val() &lt;= now + 1000) || (root.child('pearlDive/v1/guilds').child($code).child('owner').val() === auth.uid &amp;&amp; data.child('status').val() === 'pending' &amp;&amp; newData.child('status').val() === 'approved' &amp;&amp; newData.child('at').val() === data.child('at').val() &amp;&amp; newData.child('lv').val() === data.child('lv').val() &amp;&amp; newData.child('role').val() === data.child('role').val() &amp;&amp; newData.child('name').val() === data.child('name').val()))",
+            ".validate": "newData.hasChildren(['status', 'name', 'lv', 'role', 'at'])",
+            "status": {
+              ".validate": "newData.val() === 'pending' || newData.val() === 'approved'"
+            },
+            "name": {
+              ".validate": "newData.isString() &amp;&amp; newData.val().length &gt;= 1 &amp;&amp; newData.val().length &lt;= 24"
+            },
+            "lv": {
+              ".validate": "newData.isNumber() &amp;&amp; newData.val() &gt;= 20 &amp;&amp; newData.val() &lt;= 9007199254740991 &amp;&amp; newData.val() % 1 === 0"
+            },
+            "role": {
+              ".validate": "newData.isNumber() &amp;&amp; newData.val() &gt;= 0 &amp;&amp; newData.val() &lt;= 4 &amp;&amp; newData.val() % 1 === 0"
+            },
+            "at": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "friends": {
+        "$owner": {
+          ".read": "auth != null &amp;&amp; $owner === auth.uid",
+          "$peer": {
+            ".write": "auth != null &amp;&amp; $owner !== $peer &amp;&amp; ($owner === auth.uid || $peer === auth.uid) &amp;&amp; $owner.matches(/^[A-Za-z0-9_-]{4,128}$/) &amp;&amp; $peer.matches(/^[A-Za-z0-9_-]{4,128}$/) &amp;&amp; (!newData.exists() || (!data.exists() &amp;&amp; newData.child('at').val() === now &amp;&amp; ((newData.child('state').val() === 'in' &amp;&amp; auth.uid === $peer) || (newData.child('state').val() === 'out' &amp;&amp; auth.uid === $owner))) || (newData.child('state').val() === 'friend' &amp;&amp; newData.child('name').val() === data.child('name').val() &amp;&amp; newData.child('at').val() === data.child('at').val() &amp;&amp; ((data.child('state').val() === 'in' &amp;&amp; root.child('pearlDive/v1/friends').child($peer).child($owner).child('state').val() === 'out' &amp;&amp; auth.uid === $owner) || (data.child('state').val() === 'out' &amp;&amp; root.child('pearlDive/v1/friends').child($peer).child($owner).child('state').val() === 'in' &amp;&amp; auth.uid === $peer))))",
+            ".validate": "newData.hasChildren(['name','state','at'])",
+            "name": {
+              ".validate": "newData.isString() &amp;&amp; newData.val().length &gt; 0 &amp;&amp; newData.val().length &lt;= 24"
+            },
+            "state": {
+              ".validate": "newData.isString() &amp;&amp; newData.val().matches(/^(in|out|friend)$/)"
+            },
+            "at": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "invites": {
+        "$owner": {
+          ".read": "auth != null &amp;&amp; $owner === auth.uid",
+          "$peer": {
+            ".write": "auth != null &amp;&amp; $owner !== $peer &amp;&amp; ($owner === auth.uid || $peer === auth.uid) &amp;&amp; $owner.matches(/^[A-Za-z0-9_-]{4,128}$/) &amp;&amp; $peer.matches(/^[A-Za-z0-9_-]{4,128}$/) &amp;&amp; (!newData.exists() || (auth.uid === $peer &amp;&amp; root.child('pearlDive/v1/friends').child($peer).child($owner).child('state').val() === 'friend' &amp;&amp; root.child('pearlDive/v1/friends').child($owner).child($peer).child('state').val() === 'friend' &amp;&amp; root.child('pearlDive/v1/squads').child(newData.child('room').val()).child(newData.child('code').val()).child('owner').val() === auth.uid))",
+            ".validate": "newData.hasChildren(['room','code','at'])",
+            "room": {
+              ".validate": "newData.isString() &amp;&amp; newData.val().matches(/^[A-Z0-9_-]{2,16}$/)"
+            },
+            "code": {
+              ".validate": "newData.isString() &amp;&amp; newData.val().matches(/^[A-Z0-9]{10}$/)"
+            },
+            "at": {
+              ".validate": "newData.isNumber() &amp;&amp; newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    }
+  }</textarea><button type="button">Copiar trecho</button></details><details><summary>Regras completas para um banco dedicado vazio</summary><textarea readonly spellcheck="false" aria-label="Regras completas para um banco dedicado vazio">{
+  "rules": {
+    "pearlDive": {
+      "v1": {
+        "rooms": {
+          "$room": {
+            ".read": "auth != null &amp;&amp; $room.matches(/^[A-Z0-9_-]{2,16}$/)",
+            "$entry": {
+              ".write": "auth != null &amp;&amp; $room.matches(/^[A-Z0-9_-]{2,16}$/) &amp;&amp; $entry.beginsWith(auth.uid + '_') &amp;&amp; $entry.length &lt;= 160 &amp;&amp; (!data.exists() || data.child('uid').val() === auth.uid) &amp;&amp; (!newData.exists() || newData.child('uid').val() === auth.uid)",
+              ".validate": "newData.hasChildren(['uid', 'name', 'role', 'lv', 'dir', 'x', 'y', 'zone', 'look', 'hit', 'signal', 'tag', 'color', 'club', 'ts']) &amp;&amp; ((newData.child('club').val() === '' &amp;&amp; newData.child('tag').val() === '') || (newData.child('club').val().matches(/^[A-Z0-9]{10}$/) &amp;&amp; root.child('pearlDive/v1/guilds').child(newData.child('club').val()).child('tag').val() === newData.child('tag').val() &amp;&amp; root.child('pearlDive/v1/guilds').child(newData.child('club').val()).child('color').val() === newData.child('color').val() &amp;&amp; root.child('pearlDive/v1/guilds').child(newData.child('club').val()).child('name').val() === newData.child('guildName').val() &amp;&amp; (root.child('pearlDive/v1/guilds').child(newData.child('club').val()).child('owner').val() === auth.uid || root.child('pearlDive/v1/rosters').child(newData.child('club').val()).child(auth.uid).child('status').val() === 'approved')))",
+              "uid": {
+                ".validate": "newData.val() === auth.uid"
+              },
+              "name": {
+                ".validate": "newData.isString() &amp;&amp; newData.val().length &gt;= 1 &amp;&amp; newData.val().length &lt;= 24"
+              },
+              "role": {
+                ".validate": "newData.isNumber() &amp;&amp; newData.val() &gt;= 0 &amp;&amp; newData.val() &lt;= 4 &amp;&amp; newData.val() % 1 === 0"
+              },
+              "lv": {
+                ".validate": "newData.isNumber() &amp;&amp; newData.val() &gt;= 1 &amp;&amp; newData.val() &lt;= 9007199254740991 &amp;&amp; newData.val() % 1 === 0"
+              },
+              "dir": {
+                ".validate": "newData.isNumber() &amp;&amp; newData.val() &gt;= 0 &amp;&amp; newData.val() &lt;= 3 &amp;&amp; newData.val() % 1 === 0"
+              },
+              "x": {
+                ".validate": "newData.isNumber() &amp;&amp; newData.val() &gt;= 0 &amp;&amp; newData.val() &lt;= 959 &amp;&amp; newData.val() % 1 === 0"
+              },
+              "y": {
+                ".validate": "newData.isNumber() &amp;&amp; newData.val() &gt;= 0 &amp;&amp; newData.val() &lt;= 347 &amp;&amp; newData.val() % 1 === 0"
+              },
+              "zone": {
+                ".validate": "newData.isString() &amp;&amp; newData.val().matches(/^(dawn|world|realm_[0-2]|coop_[A-Z0-9]{10}|house_[0-9]{1,3}_[0-9]{1,3})$/)"
+              },
+              "look": {
+                ".validate": "newData.isString() &amp;&amp; newData.val().matches(/^(---|[0-9a-k][0-4][0-8]|l5[0-8]){3}$/)"
+              },
+              "hit": {
+                ".validate": "newData.isNumber() &amp;&amp; newData.val() &gt;= 0 &amp;&amp; newData.val() &lt;= 1 &amp;&amp; newData.val() % 1 === 0"
+              },
+              "signal": {
+                ".validate": "newData.isNumber() &amp;&amp; newData.val() &gt;= 0 &amp;&amp; newData.val() &lt;= 5 &amp;&amp; newData.val() % 1 === 0"
+              },
+              "tag": {
+                ".validate": "newData.isString() &amp;&amp; newData.val().matches(/^([A-Z0-9]{2,5})?$/)"
+              },
+              "color": {
+                ".validate": "newData.isNumber() &amp;&amp; newData.val() &gt;= 0 &amp;&amp; newData.val() &lt;= 4 &amp;&amp; newData.val() % 1 === 0"
+              },
+              "club": {
+                ".validate": "newData.isString() &amp;&amp; newData.val().matches(/^([A-Z0-9]{10})?$/)"
+              },
+              "ts": {
+                ".validate": "newData.isNumber() &amp;&amp; newData.val() &lt;= now + 1000 &amp;&amp; newData.val() &gt;= now - 30000"
+              },
+              "$other": {
+                ".validate": false
+              },
+              "guildName": {
+                ".validate": "newData.isString() &amp;&amp; newData.val().length &lt;= 24"
+              },
+              "cast": {
+                ".validate": "newData.isString() &amp;&amp; newData.val().matches(/^[0-9]{13}:[0-9]{1,3}:[0-9]{1,3}:[0-9]{1,3}:[0-9]{1,3}$/) &amp;&amp; newData.parent().child('look').val().matches(/^(l5[0-8]){3}$/)"
+              }
+            }
+          }
+        },
+        "guilds": {
+          "$code": {
+            ".read": "auth != null &amp;&amp; $code.matches(/^[A-Z0-9]{10}$/)",
+            ".write": "auth != null &amp;&amp; $code.matches(/^[A-Z0-9]{10}$/) &amp;&amp; ((!data.exists() &amp;&amp; newData.child('owner').val() === auth.uid) || (data.child('owner').val() === auth.uid &amp;&amp; ((!newData.exists() &amp;&amp; !root.child('pearlDive/v1/rosters').child($code).exists()) || (newData.exists() &amp;&amp; root.child('pearlDive/v1/rosters').child($code).child(newData.child('owner').val()).child('status').val() === 'approved' &amp;&amp; newData.child('name').val() === data.child('name').val() &amp;&amp; newData.child('tag').val() === data.child('tag').val() &amp;&amp; newData.child('color').val() === data.child('color').val()))))",
+            ".validate": "newData.hasChildren(['name', 'tag', 'color', 'owner'])",
+            "name": {
+              ".validate": "newData.isString() &amp;&amp; newData.val().length &gt;= 3 &amp;&amp; newData.val().length &lt;= 24"
+            },
+            "tag": {
+              ".validate": "newData.isString() &amp;&amp; newData.val().matches(/^[A-Z0-9]{2,5}$/)"
+            },
+            "color": {
+              ".validate": "newData.isNumber() &amp;&amp; newData.val() &gt;= 0 &amp;&amp; newData.val() &lt;= 4 &amp;&amp; newData.val() % 1 === 0"
+            },
+            "owner": {
+              ".validate": "newData.isString() &amp;&amp; newData.val().matches(/^[A-Za-z0-9_-]{1,128}$/)"
+            },
+            "$other": {
+              ".validate": false
+            },
+            "leader": {
+              ".validate": "newData.isString() &amp;&amp; newData.val().length &gt;= 1 &amp;&amp; newData.val().length &lt;= 24"
+            }
+          }
+        },
+        "chats": {
+          "$room": {
+            ".read": "auth != null &amp;&amp; $room.matches(/^[A-Z0-9_-]{2,16}$/)",
+            "$entry": {
+              ".write": "auth != null &amp;&amp; $room.matches(/^[A-Z0-9_-]{2,16}$/) &amp;&amp; $entry.beginsWith(auth.uid + '_') &amp;&amp; $entry.length &lt;= 160 &amp;&amp; (!data.exists() || data.child('uid').val() === auth.uid) &amp;&amp; (!newData.exists() || newData.child('uid').val() === auth.uid)",
+              ".validate": "newData.hasChildren(['uid', 'at', 'name', 'body', 'id'])",
+              "uid": {
+                ".validate": "newData.val() === auth.uid"
+              },
+              "at": {
+                ".validate": "newData.isNumber() &amp;&amp; newData.val() &lt;= now + 1000 &amp;&amp; newData.val() &gt;= now - 30000"
+              },
+              "name": {
+                ".validate": "newData.isString() &amp;&amp; newData.val().length &gt;= 1 &amp;&amp; newData.val().length &lt;= 24"
+              },
+              "body": {
+                ".validate": "newData.isString() &amp;&amp; newData.val().length &gt; 0 &amp;&amp; newData.val().length &lt;= 120"
+              },
+              "id": {
+                ".validate": "newData.isString() &amp;&amp; newData.val().matches(/^[A-Z0-9]{10}$/)"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "squads": {
+          "$room": {
+            "$code": {
+              ".read": "auth != null &amp;&amp; $room.matches(/^[A-Z0-9_-]{2,16}$/) &amp;&amp; $code.matches(/^[A-Z0-9]{10}$/)",
+              ".write": "auth != null &amp;&amp; $room.matches(/^[A-Z0-9_-]{2,16}$/) &amp;&amp; $code.matches(/^[A-Z0-9]{10}$/) &amp;&amp; (!data.exists() || data.child('owner').val() === auth.uid) &amp;&amp; (!newData.exists() || newData.child('owner').val() === auth.uid)",
+              ".validate": "newData.hasChildren(['owner', 'body'])",
+              "owner": {
+                ".validate": "newData.val() === auth.uid"
+              },
+              "body": {
+                ".validate": "newData.isString() &amp;&amp; newData.val().length &gt; 0 &amp;&amp; newData.val().length &lt;= 30000"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "inputs": {
+          "$room": {
+            "$code": {
+              ".read": "auth != null &amp;&amp; $room.matches(/^[A-Z0-9_-]{2,16}$/) &amp;&amp; $code.matches(/^[A-Z0-9]{10}$/) &amp;&amp; root.child('pearlDive/v1/squads').child($room).child($code).child('owner').val() === auth.uid",
+              "$entry": {
+                ".write": "auth != null &amp;&amp; $room.matches(/^[A-Z0-9_-]{2,16}$/) &amp;&amp; $code.matches(/^[A-Z0-9]{10}$/) &amp;&amp; $entry.beginsWith(auth.uid + '_') &amp;&amp; $entry.length &lt;= 160 &amp;&amp; (!data.exists() || data.child('uid').val() === auth.uid) &amp;&amp; (!newData.exists() || newData.child('uid').val() === auth.uid) &amp;&amp; (!newData.exists() || root.child('pearlDive/v1/squads').child($room).child($code).exists())",
+                ".validate": "newData.hasChildren(['uid', 'body'])",
+                "uid": {
+                  ".validate": "newData.val() === auth.uid"
+                },
+                "body": {
+                  ".validate": "newData.isString() &amp;&amp; newData.val().length &gt; 0 &amp;&amp; newData.val().length &lt;= 8192"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            }
+          }
+        },
+        "rosters": {
+          "$code": {
+            ".read": "auth != null &amp;&amp; $code.matches(/^[A-Z0-9]{10}$/) &amp;&amp; (root.child('pearlDive/v1/guilds').child($code).child('owner').val() === auth.uid || data.child(auth.uid).child('status').val() === 'approved')",
+            "$uid": {
+              ".read": "auth != null &amp;&amp; $code.matches(/^[A-Z0-9]{10}$/) &amp;&amp; auth.uid === $uid",
+              ".write": "auth != null &amp;&amp; $code.matches(/^[A-Z0-9]{10}$/) &amp;&amp; ((!newData.exists() &amp;&amp; ($uid === auth.uid || (root.child('pearlDive/v1/guilds').child($code).child('owner').val() === auth.uid &amp;&amp; data.child('status').val() === 'pending'))) || ($uid === auth.uid &amp;&amp; !data.exists() &amp;&amp; root.child('pearlDive/v1/guilds').child($code).child('owner').exists() &amp;&amp; root.child('pearlDive/v1/guilds').child($code).child('owner').val() !== auth.uid &amp;&amp; newData.child('status').val() === 'pending' &amp;&amp; newData.child('at').val() &gt;= now - 30000 &amp;&amp; newData.child('at').val() &lt;= now + 1000) || (root.child('pearlDive/v1/guilds').child($code).child('owner').val() === auth.uid &amp;&amp; data.child('status').val() === 'pending' &amp;&amp; newData.child('status').val() === 'approved' &amp;&amp; newData.child('at').val() === data.child('at').val() &amp;&amp; newData.child('lv').val() === data.child('lv').val() &amp;&amp; newData.child('role').val() === data.child('role').val() &amp;&amp; newData.child('name').val() === data.child('name').val()))",
+              ".validate": "newData.hasChildren(['status', 'name', 'lv', 'role', 'at'])",
+              "status": {
+                ".validate": "newData.val() === 'pending' || newData.val() === 'approved'"
+              },
+              "name": {
+                ".validate": "newData.isString() &amp;&amp; newData.val().length &gt;= 1 &amp;&amp; newData.val().length &lt;= 24"
+              },
+              "lv": {
+                ".validate": "newData.isNumber() &amp;&amp; newData.val() &gt;= 20 &amp;&amp; newData.val() &lt;= 9007199254740991 &amp;&amp; newData.val() % 1 === 0"
+              },
+              "role": {
+                ".validate": "newData.isNumber() &amp;&amp; newData.val() &gt;= 0 &amp;&amp; newData.val() &lt;= 4 &amp;&amp; newData.val() % 1 === 0"
+              },
+              "at": {
+                ".validate": "newData.isNumber()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "friends": {
+          "$owner": {
+            ".read": "auth != null &amp;&amp; $owner === auth.uid",
+            "$peer": {
+              ".write": "auth != null &amp;&amp; $owner !== $peer &amp;&amp; ($owner === auth.uid || $peer === auth.uid) &amp;&amp; $owner.matches(/^[A-Za-z0-9_-]{4,128}$/) &amp;&amp; $peer.matches(/^[A-Za-z0-9_-]{4,128}$/) &amp;&amp; (!newData.exists() || (!data.exists() &amp;&amp; newData.child('at').val() === now &amp;&amp; ((newData.child('state').val() === 'in' &amp;&amp; auth.uid === $peer) || (newData.child('state').val() === 'out' &amp;&amp; auth.uid === $owner))) || (newData.child('state').val() === 'friend' &amp;&amp; newData.child('name').val() === data.child('name').val() &amp;&amp; newData.child('at').val() === data.child('at').val() &amp;&amp; ((data.child('state').val() === 'in' &amp;&amp; root.child('pearlDive/v1/friends').child($peer).child($owner).child('state').val() === 'out' &amp;&amp; auth.uid === $owner) || (data.child('state').val() === 'out' &amp;&amp; root.child('pearlDive/v1/friends').child($peer).child($owner).child('state').val() === 'in' &amp;&amp; auth.uid === $peer))))",
+              ".validate": "newData.hasChildren(['name','state','at'])",
+              "name": {
+                ".validate": "newData.isString() &amp;&amp; newData.val().length &gt; 0 &amp;&amp; newData.val().length &lt;= 24"
+              },
+              "state": {
+                ".validate": "newData.isString() &amp;&amp; newData.val().matches(/^(in|out|friend)$/)"
+              },
+              "at": {
+                ".validate": "newData.isNumber()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "invites": {
+          "$owner": {
+            ".read": "auth != null &amp;&amp; $owner === auth.uid",
+            "$peer": {
+              ".write": "auth != null &amp;&amp; $owner !== $peer &amp;&amp; ($owner === auth.uid || $peer === auth.uid) &amp;&amp; $owner.matches(/^[A-Za-z0-9_-]{4,128}$/) &amp;&amp; $peer.matches(/^[A-Za-z0-9_-]{4,128}$/) &amp;&amp; (!newData.exists() || (auth.uid === $peer &amp;&amp; root.child('pearlDive/v1/friends').child($peer).child($owner).child('state').val() === 'friend' &amp;&amp; root.child('pearlDive/v1/friends').child($owner).child($peer).child('state').val() === 'friend' &amp;&amp; root.child('pearlDive/v1/squads').child(newData.child('room').val()).child(newData.child('code').val()).child('owner').val() === auth.uid))",
+              ".validate": "newData.hasChildren(['room','code','at'])",
+              "room": {
+                ".validate": "newData.isString() &amp;&amp; newData.val().matches(/^[A-Z0-9_-]{2,16}$/)"
+              },
+              "code": {
+                ".validate": "newData.isString() &amp;&amp; newData.val().matches(/^[A-Z0-9]{10}$/)"
+              },
+              "at": {
+                ".validate": "newData.isNumber() &amp;&amp; newData.val() === now"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}</textarea><button type="button">Copiar trecho</button></details></aside></section>
+<section id="parte3"><h2>4. Atualizar o GitHub Pages</h2><ol><li>Abra o <a href="https://github.com/Vibe-Coding-Course/Pearl-Dive-Game">repositório Pearl-Dive-Game</a> e selecione a branch <code>main</code>. Na raiz, entre em <strong>Add file → Upload files</strong>.</li><li>Arraste o <strong>arquivo index.html</strong> atualizado. Confira o nome e a posição na raiz. Você também pode enviar o <code>Guia.html</code>. Verifique se o arquivo se chama exatamente <code>index.html</code>, sem sufixos como <code>(1)</code> ou <code>.txt</code>.</li><li>Confirme a alteração em <strong>Commit changes</strong>. Se a branch exigir revisão, conclua o pull request para <code>main</code>.</li><li>Em <a href="https://github.com/Vibe-Coding-Course/Pearl-Dive-Game/settings/pages">Settings → Pages</a>, se estiver configurando a publicação por branch, escolha <strong>Build and deployment → Source → Deploy from a branch → main → /(root) → Save</strong>. Se já houver uma publicação funcional via Actions, preserve o fluxo existente. <a href="https://docs.github.com/pt/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site">Configurar a origem do Pages</a></li><li>Acompanhe <a href="https://github.com/Vibe-Coding-Course/Pearl-Dive-Game/actions">Actions</a> até o deploy do novo commit terminar. Abra <strong>Visit site</strong> em Pages. Use o endereço exibido ali para a turma. O link que contém <code>/blob/main/index.html</code> abre o arquivo no GitHub.</li><li>Recarregue com <strong>Ctrl + F5</strong> em cada navegador. Entre no jogo e pressione <strong>T</strong>. A janela <strong>Minha jornada</strong> com dez etapas identifica esta versão.</li></ol></section>
+<section id="parte4"><h2>5. Testar amigos e convites em dois navegadores</h2><ol><li>Use dois dispositivos ou dois perfis separados de navegador para obter identidades distintas. Duas abas do mesmo perfil podem compartilhar o login anônimo.</li><li>Os jogadores abrem <strong>Online [P]</strong>, escolhem a mesma sala, por exemplo <code>TURMA01</code>, e clicam em <strong>Conectar</strong>. Testem a movimentação e o chat da sala.</li><li>Em <strong>Amigos [N]</strong>, o primeiro jogador escolhe <strong>+ Amigo</strong>. O outro recebe o pedido e pode aceitar ou recusar. Após aceitar, ambos devem se ver na lista de amigos. Desconecte e reconecte no mesmo perfil para conferir a persistência.</li><li>Depois de sair da Alvorada no nível 10 ou superior, um jogador cria um grupo em <strong>C</strong>. O líder abre <strong>Convidar amigos [N]</strong>, seleciona o amigo na mesma sala e envia o convite. O outro abre <strong>N → Entrar no grupo</strong> em até dois minutos. Também é possível entrar com o código de dez caracteres em <strong>C</strong>.</li><li>Para testar em níveis baixos, usem as Grutas Vivas. Para testar dimensões, reúnam de dois a quatro personagens qualificados no portal do Zênite e sigam a próxima etapa.</li></ol></section>
+<section id="parte5"><h2>6. Testar uma dimensão cooperativa</h2><ol><li>Todos devem ter vencido Asterion. O Jardim exige nível 550 e uma peça Dark equipada. A Fornalha exige nível 650, vitória no Jardim e duas peças, uma com prestígio I ou maior. O Firmamento exige nível 800, vitória na Fornalha e três peças Dark com prestígio I ou maior em todas.</li><li>Criem o grupo sem entrar nas grutas. Todos devem ficar a até uma casa do arco violeta na praça da Coroa do Zênite. O líder abre <strong>L</strong>, escolhe o capítulo e clica em <strong>Propor esta dimensão ao grupo</strong>.</li><li>Na tela <strong>C</strong>, confiram as pendências de cada pessoa. Experimentem retirar uma peça obrigatória antes de confirmar. A travessia deve ficar bloqueada. Reequipem a peça em <strong>B</strong>, voltem ao portal e confirmem. O líder usa <strong>Atravessar juntos</strong>.</li><li>Aceitem a missão do guia. Revezem-se nos altares. <strong>J</strong> relembra pistas. Ataquem a mesma criatura e comparem a vida dela. <strong>M</strong> mostra o mapa, o chat e a parcela recebida.</li><li>Reúnam todos a até cinco casas do chefe. Um integrante ao lado dele usa <strong>E</strong>. Cada um joga seu turno. Confirmem a mesma ordem e as mesmas animações. A primeira vitória conta para cada participante. A escolha final é individual.</li><li>XP, ecos, ferro e cristais são divididos em partes inteiras. Sobras e peças seguem rodízio. A campanha individual mantém o progresso anterior. Uma nova expedição de grupo começa com os altares apagados. A saída do líder encerra a expedição e cada pessoa conserva o que já recebeu.</li></ol></section>
+<section id="parte6"><h2>Se algo falhar</h2><ul><li><strong>A versão antiga continua aparecendo.</strong> Verifique a branch, a pasta de publicação e o commit em Actions. Recarregue todas as sessões.</li><li><strong>O jogo abre, mas o login falha.</strong> Confira o provedor anônimo, a URL do banco e a conexão ao Firebase. Confirme que as regras estão publicadas na instância usada pelo jogo.</li><li><strong>Amigos indisponíveis ou nenhuma pessoa aparece.</strong> Verifique os caminhos <code>friends</code> e <code>invites</code>, o nome da sala e se foram usados perfis distintos. Use apelidos diferentes para facilitar o teste.</li><li><strong>O líder não consegue atravessar.</strong> Confira em C a presença de todos no portal, as vitórias, as peças equipadas e o prestígio. Reúna o grupo e confirme de novo se alguém tiver se afastado.</li><li><strong>O chefe ainda não apareceu.</strong> Vale o maior tempo de espera entre os membros. Os intervalos são de uma, duas e três horas conforme o capítulo.</li><li><strong>A conexão foi perdida.</strong> O líder precisa recriar a expedição se sua sessão terminar. Em caso de erro de publicação, recupere o último HTML funcional pelo histórico do GitHub e a cópia compatível das regras.</li></ul></section>
+<section id="parte7"><h2>Uso com alunos</h2><p>Use apelidos e evite dados pessoais. Qualquer jogador conectado à sala pode ver a presença e as mensagens da sala. Remover uma amizade também a remove da lista do outro jogador. Limpar os dados do navegador pode apagar a partida e o vínculo com o login anônimo.</p>
+<p>O navegador do líder coordena o combate e os personagens são salvos localmente. Essa arquitetura é adequada para atividades colaborativas de confiança. A validação de progressão competitiva precisaria de um servidor de jogo confiável.</p></section></main><script>
+for(const b of document.querySelectorAll("button")){
+ b.addEventListener("click",async()=>{
+  const field=b.previousElementSibling
+  field.focus();field.select()
+  try{
+   await navigator.clipboard.writeText(field.value)
+   b.textContent="Copiado ✓"
+  }catch{b.textContent="Texto selecionado · Ctrl + C"}
+ })
+}
+</script></body></html>
