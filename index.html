@@ -11469,7 +11469,7 @@ const Encontro=(()=>{
   projectId: "github-games-7c5b6",
   storageBucket: "github-games-7c5b6.firebasestorage.app",
   messagingSenderId: "501738871375",
-  appId: "1:501738871375:web:7b14f2d2043f7db54e283a"
+  appId: "1:501738871375:web:2f2b41ca87d75eab4e283a"
 }
  const t=txtPD,ROOT='pearlDive/v1/',PRICE=250000,colors=['#75edda','#ffc86d','#bba5ff','#ff9484','#8cd5ff']
  const signals=['','👋','⚔','♥','★','⚓']
@@ -11547,25 +11547,53 @@ const Encontro=(()=>{
   if(old){
    clearTimeout(old.timeout)
    for(const off of old.off)off()
-   if(old.me)sdk.remove(old.me).catch(()=>{})
+   if(old.me&&old.entered)sdk.remove(old.me).catch(()=>{})
    if(old.db)sdk.goOffline(old.db)
   }
   peers.clear();refresh()
  }
- function fail(s){
+ // Mostra a etapa da falha sem expor tokens, identificadores ou mensagens brutas do SDK.
+ function fail(s,error,step=s.step){
   if(session!==s)return
-  stop(t('Conexão indisponível. Confira a internet, o login anônimo e as regras do Firebase. Você pode continuar no modo solo.','Connection unavailable. Check your network, anonymous login and Firebase rules. You can continue solo.'))
+  const code=String(error?.code||'').toLowerCase()
+  const denied=/permission[ _-]denied/i.test(code+' '+(error?.message||''))
+  const labels={
+   sdk:t('Carregamento do Firebase','Loading Firebase'),auth:t('Login anônimo','Anonymous sign-in'),
+   db:t('Realtime Database','Realtime Database'),presence:t('Registro de presença','Presence registration'),
+   read:t('Leitura da sala','Room access'),write:t('Envio do personagem','Player update'),
+   social:t('Grupo e amizades','Party and friends')
+  }
+  let hint
+  if(denied){
+   hint=t('O banco recusou o acesso. Peça ao responsável pelo jogo que confira as regras de pearlDive/v1/rooms no Realtime Database.','Access denied. Ask the game administrator to check the Realtime Database rules for pearlDive/v1/rooms.')
+  }else if(code==='auth/operation-not-allowed'||code==='auth/admin-restricted-operation'){
+   hint=t('Confira se o provedor Anônimo está ativado em Authentication no Firebase.','Check that Anonymous sign-in is enabled in Firebase Authentication.')
+  }else if(code==='timeout'||code==='auth/network-request-failed'||step==='sdk'){
+   hint=t('Confira sua conexão e se a rede permite carregar o Firebase. Depois tente conectar de novo.','Check that you are online and your network allows Firebase. Then try connecting again.')
+  }else if(step==='auth'||step==='db'){
+   hint=t('Confira o app Web, o login e a URL do banco no projeto Firebase.','Check the Web app, sign-in and database URL in your Firebase project.')
+  }else{
+   hint=t('Tente conectar novamente. Se persistir, informe a etapa ao responsável pelo jogo.','Try connecting again. If this continues, tell the game administrator which step failed.')
+  }
+  const id=denied?'PERMISSION_DENIED':/^(auth|app|database)\/[a-z-]{2,50}$/.test(code)?code:code==='timeout'?'TIMEOUT':'PD_'+step.toUpperCase()
+  stop(labels[step]+' · '+id+' — '+hint)
   if($('pdOnline'))open();else toast(notice)
  }
- async function api(){
+ function waitForServer(s){
+  clearTimeout(s.timeout)
+  s.timeout=setTimeout(()=>fail(s,{code:'timeout'}),23000)
+ }
+ async function api(s){
   if(client)return client
   const base='https://www.gstatic.com/firebasejs/10.12.2/firebase-'
   const [app,auth,rt]=await Promise.all(['app','auth','database'].map(k=>import(base+k+'.js')))
   sdk=rt
+  s.step='auth'
   const inst=app.getApps().find(a=>a.name==='pearlDive')||app.initializeApp(config,'pearlDive')
   const user=auth.getAuth(inst)
   await user.authStateReady()
   if(!user.currentUser)await auth.signInAnonymously(user)
+  s.step='db'
   db=rt.getDatabase(inst)
   return client={uid:user.currentUser.uid,db}
  }
@@ -11574,11 +11602,13 @@ const Encontro=(()=>{
   const requested=$('pdRoom').value.trim().toUpperCase()
   if(!/^[A-Z0-9_-]{2,16}$/.test(requested))return msg(t('Use de 2 a 16 letras sem acentos, números, _ ou -.','Use 2–16 letters, digits, _ or -.'))
   room=requested;notice='';phase='wait'
-  const s=session={off:[],timeout:setTimeout(()=>fail(s),23000)}
+  const s=session={off:[],step:'sdk',connection:0}
+  waitForServer(s)
   open();badge()
   try{
-   const c=await api()
+   const c=await api(s)
    if(s!==session)return
+   s.step='db'
    s.db=c.db;s.key=c.uid+'_'+randomCode()
    const path=ROOT+'rooms/'+room
    s.me=sdk.ref(db,path+'/'+s.key)
@@ -11586,31 +11616,43 @@ const Encontro=(()=>{
    s.off.push(sdk.onValue(sdk.ref(db,'.info/serverTimeOffset'),v=>{timeShift=Number(v.val())||0}))
    s.off.push(sdk.onValue(sdk.ref(db,'.info/connected'),async snap=>{
     if(s!==session)return
+    const connection=++s.connection
     if(!snap.val()){
+     s.step='db';waitForServer(s)
      Amigos.reset();RedeGrupo.offline();phase='wait';peers.clear();published='';writing=false;refresh()
      if($('pdOnline'))open()
      return
     }
     try{
+     s.step='presence'
      await sdk.onDisconnect(s.me).remove()
-     if(s!==session)return
-     if(!s.listening){
-      s.listening=true
-      s.off.push(sdk.onValue(sdk.ref(db,path),v=>{if(session===s)receive(v)},()=>fail(s)))
+     if(s!==session||connection!==s.connection)return
+     s.step='read'
+     if(!s.firstRead){
+      s.firstRead=new Promise((resolve,reject)=>{
+       s.off.push(sdk.onValue(sdk.ref(db,path),v=>{
+        if(session!==s)return
+        receive(v);resolve()
+       },err=>{reject(err);fail(s,err,'read')}))
+      })
      }
-     phase='on';published='';notice=''
-     await pulse()
-     if(s!==session||phase!=='on')return
-     clearTimeout(s.timeout);RedeGrupo.online();Amigos.online()
+     await s.firstRead
+     if(s!==session||connection!==s.connection)return
+     s.step='write';published='';notice=''
+     await pulse(s)
+     if(s!==session||connection!==s.connection)return
+     clearTimeout(s.timeout);phase='on';s.step='social'
+     RedeGrupo.online();Amigos.online()
      if($('pdOnline'))open();else toast(status())
      syncClub()
-    }catch{fail(s)}
-   },()=>fail(s)))
-  }catch{fail(s)}
+    }catch(err){if(connection===s.connection)fail(s,err)}
+   },err=>fail(s,err,'db')))
+  }catch(err){fail(s,err)}
  }
- async function pulse(){
+ async function pulse(initial){
   const s=session
-  if(!s||!active()||writing)return
+  if(!s||writing||!(active()||initial===s&&playing()))return
+  const connection=s.connection
   const g=S.club?.id===knownClub?S.club:null
   const worn=S.role+'-'+S.kit.worn.join('-')+'-'+S.kit.worn.map(Oficina.rank).join('-')
   if(worn!==appearanceKey){appearanceKey=worn;appearanceValue=Atelier.appearance()}
@@ -11630,13 +11672,14 @@ const Encontro=(()=>{
       delete row.cast
       if(row.zone.startsWith('realm_'))return sdk.remove(s.me)
      }
+     s.entered=true
      return sdk.set(s.me,row)
     }
     const legacy=()=>v.look.replace(/l5([0-8])/g,(_,n)=>'e4'+n).replace(/(..)[6-8](?=(?:...)*$)/g,(_,base)=>base+'5')
     if(s.legacyLook)await send(legacy(),true)
     else if(s.legacyCast)await send(v.look,true)
     else try{await send(v.look)}catch(e){
-     if(s!==session||!/(?:permission.denied)/i.test(e?.code||e?.message)||!v.cast&&!field.rift&&legacy()===v.look)throw e
+     if(s!==session||s.connection!==connection||!/(?:permission.denied)/i.test(e?.code||e?.message)||!v.cast&&!field.rift&&legacy()===v.look)throw e
      try{await send(v.look,true);s.legacyCast=true}catch(err){
       if(legacy()===v.look||!/(?:permission.denied)/i.test(err?.code||err?.message))throw err
       await send(legacy(),true);s.legacyLook=true
@@ -11644,9 +11687,9 @@ const Encontro=(()=>{
      notice=t('Atualize as regras do Firebase para compartilhar dimensões e poderes Dark.','Update Firebase rules to share dimensions and Dark abilities.')
     }
    }else await sdk.remove(s.me)
-   if(s===session){published=key;lastWrite=Date.now()}
-  }catch{fail(s)}
-  finally{if(session===s)writing=false}
+   if(s===session&&connection===s.connection){published=key;lastWrite=Date.now()}
+  }catch(err){if(connection===s.connection)fail(s,err,'write')}
+  finally{if(session===s&&connection===s.connection)writing=false}
  }
  setInterval(()=>{if(phase==='on')pulse()},250)
  setInterval(()=>{
@@ -11678,8 +11721,9 @@ const Encontro=(()=>{
   modal('Pearl Dive · Online','<section id="pdOnline"><div class="pdHero">'+icon(4)+'<div>'+small('FIREBASE · '+t('PRESENÇA SOCIAL','SOCIAL PRESENCE'))+'<h2>'+status()+'</h2></div></div>'+
    '<p>'+t('Use o chat da sala ou crie um grupo. Nas Grutas Vivas, compartilhem missões, inimigos, chefes e tesouros.','Use room chat or form a party. Share quests, enemies, bosses and treasure in the Living Caves.')+'</p>'+
    (field.raid?'<p class="pdNote">'+t('Presença oculta durante a masmorra.','Presence hidden during dungeons.')+'</p>':'')+
-   (notice?'<p class="pdNote">'+h(notice)+'</p>':'')+
+   (notice?'<p class="pdNote" role="status" style="overflow-wrap:anywhere">'+h(notice)+'</p>':'')+
    (phase==='off'?'<label>'+t('Nome da sala','Room name')+'<input id="pdRoom" value="'+h(room)+'" maxlength="16" autocomplete="off"></label><p class="muted">'+t('Ao conectar, você usa login anônimo do Google Firebase e compartilha apelido, classe, aparência, nível, posição, sinais, nome da guilda e mensagens enviadas. Salas não são privadas. Amizades são gravadas no Firebase com seu apelido e identificador anônimo. Use um apelido.','Connecting uses anonymous Google Firebase sign-in and shares nickname, class, outfit, level, position, signals, guild name and your messages. Rooms are not private. Friendships are stored in Firebase with your nickname and anonymous ID. Use a nickname.')+'</p>'+bt(t('Conectar','Connect'),'Encontro.connect()','main'):
+   phase==='wait'?bt(t('Cancelar conexão','Cancel connection'),'Encontro.stop();Encontro.open()','on'):
    '<div class="pair">'+bt(txtPD('Grupo e missões','Party and quests'),'Grupo.panel()','main')+bt(t('Amigos [N]','Friends [N]')+'<em id="palCount">'+(Amigos.count()?' · '+Amigos.count():'')+'</em>','Amigos.open()','on')+'</div>'+actions+RedeGrupo.chatHTML()+'<div id="pdRoster">'+roster()+'</div>'+bt(t('Desconectar','Disconnect'),'Encontro.stop();Encontro.open()'))+
    (!on?bt(t('Grutas Vivas','Living Caves'),'Grupo.panel()','on'):'')+bt(t('Guilda de jogadores','Player guild'),'Encontro.guild()','on')+bt(t('Voltar ao jogo','Resume'),'leave()','clear')+'</section>','pdDialog')
  }
